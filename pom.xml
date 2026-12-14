@@ -14,7 +14,10 @@
   <properties>
     <java.version>1.8</java.version>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-    <soys.version>1.4.1</soys.version>
+    <!-- SOYSHTTPOverMC 主插件版本（编译期 systemPath 与运行时服务端需一致） -->
+    <soys.version>1.5.0</soys.version>
+    <!-- MCERP 统一 ERP 中控版本（编译期引用其构建产物；勿再用写死的 1.0-SNAPSHOT） -->
+    <mcerp.version>1.5.0</mcerp.version>
   </properties>
 
   <build>
@@ -149,9 +152,9 @@
     <dependency>
       <groupId>com.github.cocosoys.mc</groupId>
       <artifactId>MCERP</artifactId>
-      <version>1.0-SNAPSHOT</version>
+      <version>${mcerp.version}</version>
       <scope>system</scope>
-      <systemPath>${project.basedir}/../MCERP/target/MCERP-1.0-SNAPSHOT.jar</systemPath>
+      <systemPath>${project.basedir}/../MCERP/target/MCERP-${mcerp.version}.jar</systemPath>
     </dependency>
 
     <!-- 单元测试（易回归的纯逻辑：时间窗口 / 月份格式 / 档位权限 / 领取记录） -->

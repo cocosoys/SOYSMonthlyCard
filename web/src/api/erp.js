@@ -37,6 +37,27 @@ export function assignApiKey(uuid) {
 export function listGroup(params) {
   return request({ url: '/erp/group/list', method: 'get', params })
 }
+/**
+ * 分页拉取全部权限组（仅用于下拉选择这类「必须拿到全量」的场景）。
+ *
+ * <p>替代历史上的 {@code listGroup({pageNum:1, pageSize:999})}：999 是拍脑袋的全量上界，
+ * 组数超过它会被静默截断，且一次 999 条对服务端不友好。这里按 100/页真实翻页，
+ * 以响应的 total 判断终止，并保留最大页数保护避免接口异常时死循环。</p>
+ */
+export function listAllGroups() {
+  const PAGE_SIZE = 100
+  const MAX_PAGES = 50
+  const collect = (pageNum, acc) => listGroup({ pageNum, pageSize: PAGE_SIZE }).then(res => {
+    const rows = (res && res.rows) || []
+    const merged = acc.concat(rows)
+    const total = Number(res && res.total) || merged.length
+    if (!rows.length || merged.length >= total || pageNum >= MAX_PAGES) {
+      return merged
+    }
+    return collect(pageNum + 1, merged)
+  })
+  return collect(1, [])
+}
 export function createGroup(data) {
   return request({ url: '/erp/group/create', method: 'post', data })
 }

@@ -136,7 +136,7 @@
 </template>
 
 <script>
-import { listUser, listUserGroups, setUserGroups, listUserPerms, addUserPerm, removeUserPerm, setUserExpiry, assignApiKey, listGroup } from '@/api/erp'
+import { listUser, listUserGroups, setUserGroups, listUserPerms, addUserPerm, removeUserPerm, setUserExpiry, assignApiKey, listAllGroups } from '@/api/erp'
 
 export default {
   name: 'ErpUser',
@@ -220,9 +220,10 @@ export default {
       this.currentUser = row
       this.groupOpen = true
       this.userGroupIds = (row.groups || []).slice()
-      listGroup({ pageNum: 1, pageSize: 999 }).then(res => {
-        this.allGroups = res.rows || []
-      })
+      // 真实翻页取全量权限组，替代 pageSize:999
+      listAllGroups().then(rows => {
+        this.allGroups = rows || []
+      }).catch(() => {})
     },
     submitUserGroups() {
       setUserGroups({ uuid: this.currentUser.uuid, groups: this.userGroupIds }).then(() => {

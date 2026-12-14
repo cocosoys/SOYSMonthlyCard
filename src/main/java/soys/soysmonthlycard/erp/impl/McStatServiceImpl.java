@@ -14,11 +14,9 @@ import soys.soysmonthlycard.spring.entity.vo.LogViewVO;
 import soys.soysmonthlycard.spring.entity.vo.OverviewVO;
 import soys.soysmonthlycard.spring.entity.vo.PlayerStateVO;
 import soys.soysmonthlycard.spring.entity.vo.PlayerTierStateVO;
+import soys.soysmonthlycard.util.AuditLogTail;
 
 import java.io.File;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -31,12 +29,6 @@ import java.util.UUID;
  * {@link PlayerStateVO}），保证 ERP 与用户后台返回结构一致，避免重复定义 VO。</p>
  */
 public class McStatServiceImpl implements McStatService {
-
-    /** 日志默认返回行数。 */
-    private static final int DEFAULT_LOG_LINES = 200;
-
-    /** 日志最多返回行数。 */
-    private static final int MAX_LOG_LINES = 2000;
 
     private final SOYSMonthlyCard plugin;
 
@@ -66,18 +58,14 @@ public class McStatServiceImpl implements McStatService {
 
     @Override
     public AjaxResult logs(Integer maxLines) {
-        int size = maxLines == null || maxLines <= 0 ? DEFAULT_LOG_LINES : Math.min(maxLines, MAX_LOG_LINES);
         String path = plugin.getConfig().getString("settings.audit.file", "logs/claims.log");
         File file = new File(plugin.getDataFolder(), path);
-        List<String> lines = Collections.emptyList();
-        if (file.exists()) {
-            try {
-                List<String> all = Files.readAllLines(file.toPath(), StandardCharsets.UTF_8);
-                int from = Math.max(0, all.size() - size);
-                lines = all.subList(from, all.size());
-            } catch (Exception e) {
-                return AjaxResult.error("读取日志失败: " + e.getMessage());
-            }
+        List<String> lines;
+        try {
+            // 与用户后台 GET /admin/logs 共用同一口径（默认 200 / 上限 2000）
+            lines = AuditLogTail.tail(file, AuditLogTail.resolve(maxLines));
+        } catch (Exception e) {
+            return AjaxResult.error("读取日志失败: " + e.getMessage());
         }
         LogViewVO vo = new LogViewVO();
         vo.setEnabled(plugin.getAuditLogger().isEnabled());

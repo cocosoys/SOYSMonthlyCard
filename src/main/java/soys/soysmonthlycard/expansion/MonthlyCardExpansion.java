@@ -3,7 +3,9 @@ package soys.soysmonthlycard.expansion;
 import com.github.cocosoys.mc.soyshttpovermc.annotations.ApiName;
 import com.github.cocosoys.mc.soyshttpovermc.annotations.GetMapping;
 import com.github.cocosoys.mc.soyshttpovermc.api.SoysExpansion;
+import com.github.cocosoys.mc.soyshttpovermc.api.SoysHttpOverMcApi;
 import com.github.cocosoys.mc.soyshttpovermc.util.AjaxResult;
+import soys.soysmonthlycard.MonthlyCardContract;
 import soys.soysmonthlycard.SOYSMonthlyCard;
 import soys.soysmonthlycard.spring.controller.MonthlyCardController;
 
@@ -31,7 +33,7 @@ public final class MonthlyCardExpansion extends SoysExpansion {
 
     @Override
     public String getIdentifier() {
-        return "SOYSMonthlyCard";
+        return MonthlyCardContract.PLUGIN_ID;
     }
 
     @Override
@@ -60,9 +62,32 @@ public final class MonthlyCardExpansion extends SoysExpansion {
     @Override
     protected CorsSpec[] cors() {
         return new CorsSpec[]{
-                new CorsSpec("/api/plugins/SOYSMonthlyCard", "*",
+                new CorsSpec(resolveApiBase(), "*",
                         "GET,POST,PUT,DELETE,OPTIONS", "*", false)
         };
+    }
+
+    /**
+     * 运行期解析本插件的 API 命名空间。
+     *
+     * <p>CORS 的 pathPrefix 按<b>完整请求路径</b>前缀匹配（{@code CorsRegistry#match}），
+     * 所以不能写死 {@code /api/plugins/...}：网关改了 {@code api-prefix} 后写死值会静默不命中。
+     * 优先经 {@link #getApi()} 取网关卡实际前缀，取不到（旧版核心 / bootstrap 未就绪）
+     * 才回退 {@link MonthlyCardContract#API_BASE}，与改动前行为一致。</p>
+     */
+    private String resolveApiBase() {
+        try {
+            SoysHttpOverMcApi api = getApi();
+            if (api != null && api.getToolkit() != null) {
+                String full = api.getToolkit().apiFullPrefix(plugin);
+                if (full != null && !full.trim().isEmpty()) {
+                    return full.trim();
+                }
+            }
+        } catch (Throwable ignored) {
+            // 旧版核心无该能力 / 平台未就绪：走契约缺省值
+        }
+        return MonthlyCardContract.API_BASE;
     }
 
     @ApiName("月卡插件健康检查")

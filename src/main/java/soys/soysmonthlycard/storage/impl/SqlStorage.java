@@ -36,7 +36,14 @@ public abstract class SqlStorage implements DataStorage {
     protected final SOYSMonthlyCard plugin;
     protected final Object lock = new Object();
 
-    protected String tablePrefix = "soys_";
+    /**
+     * 表名前缀基类默认值。
+     *
+     * <p>必须与 {@code config.yml} 的 {@code storage.backends.{sqlite,mysql}.table-prefix}
+     * 以及两个子类的 {@code getString(..., "mc_smc_")} 兜底一致——历史上基类是 {@code "soys_"}，
+     * 只有子类覆盖成 {@code "mc_smc_"}，一旦新增后端忘记覆盖就会写进另一套表。</p>
+     */
+    protected String tablePrefix = "mc_smc_";
     protected volatile boolean available = false;
 
     private Connection connection;

@@ -7,6 +7,7 @@ import com.github.cocosoys.mc.soyshttpovermc.annotations.PathVariable;
 import com.github.cocosoys.mc.soyshttpovermc.annotations.PostMapping;
 import com.github.cocosoys.mc.soyshttpovermc.annotations.PutMapping;
 import com.github.cocosoys.mc.soyshttpovermc.annotations.RequestBody;
+import com.github.cocosoys.mc.soyshttpovermc.annotations.RequestParam;
 import com.github.cocosoys.mc.soyshttpovermc.util.AjaxResult;
 import com.github.cocosoys.mc.soyshttpovermc.web.ApiRequestContext;
 import soys.soysmonthlycard.SOYSMonthlyCard;
@@ -205,9 +206,10 @@ public class MonthlyCardController {
     @ApiName("读取审计日志")
     @ApiPublic
     @GetMapping("/admin/logs")
-    public AjaxResult getLogs(ApiRequestContext ctx) {
+    public AjaxResult getLogs(ApiRequestContext ctx,
+                              @RequestParam(name = "maxLines", required = false) Integer maxLines) {
         try {
-            return AjaxResult.success(service.getLogs(ctx));
+            return AjaxResult.success(service.getLogs(ctx, maxLines));
         } catch (WebException e) {
             return toResponse(e);
         }

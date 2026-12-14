@@ -29,12 +29,11 @@ import soys.soysmonthlycard.spring.entity.vo.TierToggleVO;
 import soys.soysmonthlycard.spring.entity.vo.TierViewVO;
 import soys.soysmonthlycard.spring.service.MonthlyCardService;
 import soys.soysmonthlycard.storage.ClaimRecord;
+import soys.soysmonthlycard.util.AuditLogTail;
 import soys.soysmonthlycard.web.ItemSerializer;
 import soys.soysmonthlycard.web.Sync;
 
 import java.io.File;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
@@ -373,19 +372,16 @@ public class MonthlyCardServiceImpl implements MonthlyCardService {
     // ================================================================
 
     @Override
-    public LogViewVO getLogs(ApiRequestContext ctx) {
+    public LogViewVO getLogs(ApiRequestContext ctx, Integer maxLines) {
         assertOp(ctx);
         String path = plugin.getConfig().getString("settings.audit.file", "logs/claims.log");
         File file = new File(plugin.getDataFolder(), path);
-        List<String> lines = new ArrayList<>();
-        if (file.exists()) {
-            try {
-                List<String> all = Files.readAllLines(file.toPath(), StandardCharsets.UTF_8);
-                int from = Math.max(0, all.size() - 500);
-                lines = all.subList(from, all.size());
-            } catch (Exception e) {
-                throw new WebException(WebException.Kind.ERROR, "读取日志失败: " + e.getMessage());
-            }
+        List<String> lines;
+        try {
+            // 与 ERP「统计与日志」页同一口径（默认 200 / 上限 2000），不再各写一个截断值
+            lines = AuditLogTail.tail(file, AuditLogTail.resolve(maxLines));
+        } catch (Exception e) {
+            throw new WebException(WebException.Kind.ERROR, "读取日志失败: " + e.getMessage());
         }
         LogViewVO vo = new LogViewVO();
         vo.setEnabled(plugin.getAuditLogger().isEnabled());

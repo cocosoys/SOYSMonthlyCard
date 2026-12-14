@@ -73,8 +73,13 @@ public interface MonthlyCardService {
 
     // ---------- 管理侧：日志 / 背包 / 玩家 ----------
 
-    /** 审计日志。 */
-    LogViewVO getLogs(ApiRequestContext ctx);
+    /**
+     * 审计日志（末尾切尾）。
+     *
+     * @param maxLines 期望行数：null / 非正数取默认 200，上限 2000（与 ERP 统计页同一口径，
+     *                 见 {@link soys.soysmonthlycard.util.AuditLogTail}）
+     */
+    LogViewVO getLogs(ApiRequestContext ctx, Integer maxLines);
 
     /** 当前管理员背包（拷贝物品用）。 */
     InventoryVO getInventory(ApiRequestContext ctx);

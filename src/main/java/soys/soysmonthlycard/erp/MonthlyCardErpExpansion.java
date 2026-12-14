@@ -2,6 +2,7 @@ package soys.soysmonthlycard.erp;
 
 import com.github.cocosoys.mc.mcerp.ErpMenus;
 import com.github.cocosoys.mc.mcerp.McerpExpansion;
+import soys.soysmonthlycard.MonthlyCardContract;
 import soys.soysmonthlycard.SOYSMonthlyCard;
 import soys.soysmonthlycard.erp.controller.McClaimController;
 import soys.soysmonthlycard.erp.controller.McConfigController;
@@ -47,12 +48,14 @@ public final class MonthlyCardErpExpansion extends McerpExpansion {
     /**
      * 子应用页面根：owner 插件 web 前缀 + 模块路由根。
      *
-     * <p>第二段必须与 {@link #getIdentifier()} 经 MCERP {@code NameSafe.path()} 派生出的模块路由
-     * 根一致（{@code soysmonthlycard-erp} → {@code soysmonthlycarderp}）。子应用
-     * {@code web/src/router/index.js} 里的静态路由就注册在该根下（tier / claim / stat），
-     * 主应用 {@code WujieLink} 取到子路径后通过 bus 推给子应用，两边必须逐字相同。</p>
+     * <p>统一取自 {@link MonthlyCardContract#PAGE_ROOT}（Java 侧唯一事实源）。第二段必须与
+     * {@link #getIdentifier()} 经 MCERP {@code NameSafe.path()} 派生出的模块路由根一致
+     * （{@code SOYSMonthlyCard-ERP} → {@code soysmonthlycarderp}），由
+     * {@code MonthlyCardContractTest} 在构建期断言。子应用 {@code web/src/router/index.js}
+     * 里的静态路由就注册在该根下（tier / claim / stat / config），主应用 {@code WujieLink}
+     * 取到子路径后通过 bus 推给子应用，两边必须逐字相同。</p>
      */
-    private static final String PAGE_ROOT = "/web/plugins/SOYSMonthlyCard/soysmonthlycarderp";
+    private static final String PAGE_ROOT = MonthlyCardContract.PAGE_ROOT;
 
     private final SOYSMonthlyCard plugin;
 
@@ -63,7 +66,7 @@ public final class MonthlyCardErpExpansion extends McerpExpansion {
     /** 模块 id：同时决定路由前缀 {@code /soysmonthlycarderp} 与页面目录名（NameSafe）。 */
     @Override
     public String getIdentifier() {
-        return "SOYSMonthlyCard-ERP";
+        return MonthlyCardContract.MODULE_ID;
     }
 
     @Override
@@ -86,6 +89,11 @@ public final class MonthlyCardErpExpansion extends McerpExpansion {
     @Override
     protected String icon() {
         return "gift";
+    }
+
+    @Override
+    protected String permission() {
+        return "monthlycard:erp:menu";
     }
 
     /** 排在系统管理之后。 */

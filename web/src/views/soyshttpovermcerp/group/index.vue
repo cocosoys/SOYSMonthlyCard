@@ -123,7 +123,7 @@
 </template>
 
 <script>
-import { listGroup, createGroup, updateGroup, removeGroup, listGroupPerms, addGroupPerm, removeGroupPerm, copyGroupPerms, removeByGroupPerms, listGroupMembers, addGroupMember, removeGroupMember } from '@/api/erp'
+import { listGroup, listAllGroups, createGroup, updateGroup, removeGroup, listGroupPerms, addGroupPerm, removeGroupPerm, copyGroupPerms, removeByGroupPerms, listGroupMembers, addGroupMember, removeGroupMember } from '@/api/erp'
 
 export default {
   name: 'ErpGroup',
@@ -225,9 +225,10 @@ export default {
       }).catch(() => { this.permLoading = false })
     },
     loadOtherGroups() {
-      listGroup({ pageNum: 1, pageSize: 999 }).then(res => {
-        this.otherGroups = (res.rows || []).filter(g => g.id !== this.currentGroup.id)
-      })
+      // 真实翻页取全量，不再用 pageSize:999 拍上界（超出会被静默截断）
+      listAllGroups().then(rows => {
+        this.otherGroups = (rows || []).filter(g => g.id !== this.currentGroup.id)
+      }).catch(() => {})
     },
     submitPermAdd() {
       if (!this.permInput) return this.$message.warning('请输入权限节点')
