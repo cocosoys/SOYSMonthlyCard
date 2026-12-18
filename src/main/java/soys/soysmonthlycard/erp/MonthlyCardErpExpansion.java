@@ -137,6 +137,28 @@ public final class MonthlyCardErpExpansion extends McerpExpansion {
                 .componentFullURL(PAGE_ROOT + "/config").perms("mcerp:monthlycard:config:list");
     }
 
+    /**
+     * 扩展声明页（SOYSHTTPOverMC 1.5.2+）：把四个 ERP 菜单页登记到
+     * {@code WebRegistry.DeclaredPage}，供 {@code /soyshttp pages} 展示「可打开页面」。
+     *
+     * <p>路径直接取 {@link #PAGE_ROOT}（已带 owner 的 {@code /web/plugins/SOYSMonthlyCard}
+     * 前缀，落在本插件命名空间内原样使用），与 {@link #menus()} 的
+     * {@code componentFullURL(PAGE_ROOT + "/...")} 同源，菜单与声明不会漂移。本扩展不声明
+     * {@code resourceRoot()}，1.5.2 起 {@code registerPages()} 在无资源目录时同样会调用本钩子。</p>
+     *
+     * <p>tag 为 {@code expansion:SOYSMonthlyCard-ERP}，随本扩展 {@link #unregisterPages()} 一并卸载；
+     * 声明页仅用于展示，不改变页面实际访问（仍由 {@code web/src/router/index.js} 的
+     * routeBindings 静态路由 + spaFallback 承接）。只声明固定菜单入口，模块根
+     * （重定向到 /tier）不重复申报。</p>
+     */
+    @Override
+    protected void registerDeclaredPages() {
+        declarePage(PAGE_ROOT + "/tier", "月卡管理 · 档位配置");
+        declarePage(PAGE_ROOT + "/claim", "月卡管理 · 领取记录");
+        declarePage(PAGE_ROOT + "/stat", "月卡管理 · 统计与日志");
+        declarePage(PAGE_ROOT + "/config", "月卡管理 · 插件配置");
+    }
+
     /** 待登记端点：四个 ERP 控制器（本类不写端点）。 */
     @Override
     protected List<Object> buildControllers() {

@@ -52,6 +52,31 @@ public final class MonthlyCardExpansion extends SoysExpansion {
         return "dist";
     }
 
+    /**
+     * 扩展声明页（SOYSHTTPOverMC 1.5.2+）：把前端 vue-router 承接的固定入口登记到
+     * {@code WebRegistry.DeclaredPage}，供 {@code /soyshttp pages} 展示「可打开页面」。
+     *
+     * <p>声明页不参与内容伺服、缓存与权限判定——能否打开仍由前端路由与
+     * {@link #spaFallback()}（history 深链回退 index.html）决定。route 不带
+     * {@code /web/plugins/SOYSMonthlyCard} 前缀（框架按 owner 自动补齐）；框架自动带
+     * {@code expansion:SOYSMonthlyCard} tag，{@link #unregisterPages()} 统一卸载。</p>
+     *
+     * <p>路由必须与 {@code web/src/router/index.js} 的 constantRoutes 逐字一致：
+     * 只声明固定入口（动态/重定向/模板工具页 login|404|401|lock|redirect、已下线的 settings 不在此列）。</p>
+     */
+    @Override
+    protected void registerDeclaredPages() {
+        // 管理台 SPA（history 模式，base=/web/plugins/SOYSMonthlyCard/）
+        declarePage("/index", "月卡管理台首页");
+        declarePage("/monthlycard/tiers", "礼包列表");
+        declarePage("/monthlycard/claims", "领取记录");
+        declarePage("/monthlycard/claim", "玩家领取中心（后台内嵌页）");
+        declarePage("/monthlycard/logs", "审计日志");
+        // 玩家侧静态页：物理文件 dist/player/claim.html（由 registerDirectory 托管，同 owner 同 path 允许并存声明），
+        // 后台「玩家领取中心」iframe 内嵌的也是这一份；声明后 /soyshttp pages 默认视图可直接看到玩家直链
+        declarePage("/player/claim.html", "玩家领取页（玩家侧直链）");
+    }
+
     /** 待注册端点：本扩展健康检查 + 业务控制器。 */
     @Override
     protected List<Object> buildControllers() {

@@ -14,10 +14,12 @@
   <properties>
     <java.version>1.8</java.version>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-    <!-- SOYSHTTPOverMC 主插件版本（编译期 systemPath 与运行时服务端需一致） -->
-    <soys.version>1.5.0</soys.version>
-    <!-- MCERP 统一 ERP 中控版本（编译期引用其构建产物；勿再用写死的 1.0-SNAPSHOT） -->
-    <mcerp.version>1.5.0</mcerp.version>
+    <!-- SOYSHTTPOverMC 主插件版本（编译期 systemPath 与运行时服务端需一致；
+         1.5.2 起提供扩展声明页 API registerDeclaredPages / declarePage，旧核心上声明页不生效） -->
+    <soys.version>1.5.2</soys.version>
+    <!-- MCERP 统一 ERP 中控版本（编译期引用其构建产物；勿再用写死的 1.0-SNAPSHOT；
+         1.5.2 起 MCERP 适配 SOYS 1.5.2 扩展声明页（ErpDeclaredPages），依赖同步升至 1.5.2） -->
+    <mcerp.version>1.5.2</mcerp.version>
   </properties>
 
   <build>
